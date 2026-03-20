@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+client/node_modules/
+server/node_modules/
+
+# Database files
+server/tagalog.db
+server/*.db
+
+# Environment variables
+.env
+server/.env
+client/.env.local
+
+# Build output
+client/dist/
+
+# OS files
+.DS_Store

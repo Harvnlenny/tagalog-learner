@@ -1,0 +1,10 @@
+[build]
+builder = "nixpacks"
+
+[deploy]
+startCommand = "node index.js"
+healthcheckPath = "/api/songs"
+
+[[services]]
+name = "tagalog-server"
+source = "server"

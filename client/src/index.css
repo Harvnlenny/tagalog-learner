@@ -1,0 +1,40 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* { font-family: 'Nunito', sans-serif; }
+
+/* 3D Flashcard flip */
+.card-scene {
+  perspective: 1000px;
+  width: 100%;
+}
+.card-inner {
+  position: relative;
+  width: 100%;
+  min-height: 200px;
+  transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+  transform-style: preserve-3d;
+}
+.card-inner.flipped {
+  transform: rotateY(180deg);
+}
+.card-face {
+  position: absolute;
+  width: 100%;
+  min-height: 200px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+}
+.card-back {
+  transform: rotateY(180deg);
+}
+
+/* Bottom nav safe area */
+.bottom-nav-spacer { height: 72px; }

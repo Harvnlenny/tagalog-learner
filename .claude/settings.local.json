@@ -1,0 +1,30 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node -v && npm -v)",
+      "Bash(npm create:*)",
+      "Bash(cd /Users/aaronharvey/Tagalog/client && npm install && npm install -D tailwindcss postcss autoprefixer && npx tailwindcss init -p)",
+      "Bash(cd /Users/aaronharvey/Tagalog/client && ./node_modules/.bin/tailwindcss init -p)",
+      "Bash(cd /Users/aaronharvey/Tagalog/client && npm install -D tailwindcss@3 postcss autoprefixer && node_modules/.bin/tailwindcss init -p)",
+      "Bash(mkdir -p /Users/aaronharvey/Tagalog/server && cd /Users/aaronharvey/Tagalog/server && npm init -y && npm install express cors better-sqlite3 axios)",
+      "Bash(curl -s \"https://lyricstranslate.com/en/iv-spades-ang-pinagmulan-lyrics.html\" | grep -o 'class=\"[^\"]*lyric[^\"]*\"' | head -20)",
+      "Bash(curl -s \"https://lyricstranslate.com/en/iv-spades-ang-pinagmulan-lyrics.html\" | grep -o 'class=\"[^\"]*song[^\"]*\"' | head -20)",
+      "Bash(curl -s \"https://lyricstranslate.com/en/iv-spades-ang-pinagmulan-lyrics.html\" | grep -o '<div[^>]*ltf[^>]*>' | head -10)",
+      "Bash(npm install:*)",
+      "Bash(curl -s \"https://api.mymemory.translated.net/get?q=na&langpair=tl|en\" | node -e \"const d=require\\('fs'\\).readFileSync\\('/dev/stdin','utf8'\\); console.log\\(JSON.parse\\(d\\).responseData\\)\")",
+      "Bash(curl -s \"https://api.mymemory.translated.net/get?q=kumain&langpair=tl|en\")",
+      "Bash(curl -s \"https://translate.googleapis.com/translate_a/single?client=gtx&sl=tl&tl=en&dt=t&q=na\")",
+      "Bash(curl -s \"https://translate.googleapis.com/translate_a/single?client=gtx&sl=tl&tl=en&dt=t&q=at\")",
+      "Bash(curl -s -X POST http://localhost:3001/api/words/translate)",
+      "Bash(curl -sv -X POST http://localhost:3001/api/words/translate 2>&1 | tail -5)",
+      "Bash(curl -s \"http://localhost:3001/api/words?limit=10&sort=frequency\" | node -e \"const d=require\\('fs'\\).readFileSync\\('/dev/stdin','utf8'\\); JSON.parse\\(d\\).forEach\\(w => console.log\\(w.word, '->', w.english\\)\\)\")",
+      "Bash(which gh:*)",
+      "Bash(cd /Users/aaronharvey/Tagalog/server && npm uninstall better-sqlite3 && npm install @libsql/client)",
+      "Bash(pkill -f \"node index.js\" 2>/dev/null; echo \"done\")",
+      "Bash(which turso:*)",
+      "Bash(brew install:*)",
+      "Bash(curl -sSfL https://get.tur.so/install.sh | bash 2>&1 | tail -5)",
+      "Bash(export PATH=\"$PATH:/Users/aaronharvey/.turso\" && which turso && turso --version)"
+    ]
+  }
+}
