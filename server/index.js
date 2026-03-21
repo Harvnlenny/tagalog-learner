@@ -108,7 +108,7 @@ app.post('/api/songs', async (req, res) => {
 
 // GET /api/songs
 app.get('/api/songs', async (req, res) => {
-  const result = await db.execute('SELECT id, title, artist, active, url, lyrics_translated, created_at FROM songs');
+  const result = await db.execute('SELECT id, title, artist, active, url, lyrics_translated, created_at, CASE WHEN lyrics IS NOT NULL AND lyrics != \'\' THEN 1 ELSE 0 END as has_lyrics FROM songs');
   res.json(result.rows);
 });
 

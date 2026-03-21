@@ -177,7 +177,7 @@ export default function Songs({ onViewLyrics }) {
                     {s.artist && <p className="text-sm text-stone-500 font-semibold">{s.artist}</p>}
                   </div>
                 </label>
-                {(s.lyrics) && (
+                {!!s.has_lyrics && (
                   <button
                     onClick={() => onViewLyrics(s.id)}
                     className="text-sm text-orange-600 font-bold px-3 py-1.5 rounded-xl bg-orange-50 hover:bg-orange-100 active:bg-orange-200 transition shrink-0"
