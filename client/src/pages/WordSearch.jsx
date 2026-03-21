@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { getWords } from '../api';
 import T from '../components/T';
 
@@ -124,36 +124,52 @@ export default function WordSearch() {
   const [loading, setLoading] = useState(true);
   const [congratulations, setCongratulations] = useState(false);
 
-  const startNewGame = useCallback(async () => {
-    setLoading(true);
-    setCongratulations(false);
+  const allWordsRef = useRef([]);
+  const usedIdsRef = useRef(new Set());
+
+  function startNewGame() {
+    const all = allWordsRef.current;
+    if (all.length === 0) return;
+
+    let unused = all.filter(w => !usedIdsRef.current.has(w.id));
+    if (unused.length < 8) {
+      // All words used — reset the pool
+      usedIdsRef.current = new Set();
+      unused = [...all];
+    }
+
+    const shuffled = [...unused].sort(() => Math.random() - 0.5);
+    const chosen = shuffled.slice(0, Math.min(8, shuffled.length));
+    chosen.forEach(w => usedIdsRef.current.add(w.id));
+
+    const words = chosen.map(w => w.word.toLowerCase().replace(/\s+/g, ''));
+    const { filled, placements: newPlacements } = generateGrid(words);
+
+    setGrid(filled);
+    setPlacements(newPlacements);
+    setWordList(chosen);
     setFoundWords(new Set());
     setFoundCells({});
     setSelectStart(null);
     setSelectEnd(null);
+    setCongratulations(false);
     setHideTagalog(false);
+    setLoading(false);
+  }
 
-    try {
-      const data = await getWords({ limit: 20, sort: 'frequency' });
-      // Filter to words with English translations, max 10 chars for grid fit, take 8
-      const usable = data
-        .filter(w => w.english && w.word && w.word.length <= 10 && !w.skipped)
-        .slice(0, 8);
-
-      const words = usable.map(w => w.word.toLowerCase().replace(/\s+/g, ''));
-      const { filled, placements: newPlacements } = generateGrid(words);
-
-      setGrid(filled);
-      setPlacements(newPlacements);
-      setWordList(usable);
-    } catch (err) {
-      console.error('Failed to load words:', err);
-    } finally {
-      setLoading(false);
-    }
+  useEffect(() => {
+    getWords({ limit: 1000, sort: 'frequency' })
+      .then(data => {
+        allWordsRef.current = data.filter(
+          w => w.english && w.word && w.word.length <= 10 && !w.skipped
+        );
+        startNewGame();
+      })
+      .catch(err => {
+        console.error('Failed to load words:', err);
+        setLoading(false);
+      });
   }, []);
-
-  useEffect(() => { startNewGame(); }, [startNewGame]);
 
   function handleCellClick(r, c) {
     if (congratulations) return;
