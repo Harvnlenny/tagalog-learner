@@ -17,3 +17,6 @@ client/dist/
 
 # OS files
 .DS_Store
+
+# Claude settings (may contain sensitive data)
+.claude/
