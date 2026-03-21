@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Songs from './pages/Songs';
 import Flashcards from './pages/Flashcards';
 import WordSearch from './pages/WordSearch';
@@ -8,15 +8,33 @@ import T from './components/T';
 import LyricsView from './pages/LyricsView';
 
 const TABS = [
-  { id: 'Songs', label: <T en="Songs">Mga Kanta</T>, icon: '🎵' },
-  { id: 'Flashcards', label: <T en="Flashcards">Mga Flashcard</T>, icon: '🃏' },
-  { id: 'Word Search', label: <T en="Find it">Hanapin</T>, icon: '🔍' },
-  { id: 'Crossword', label: <T en="Puzzle">Palaisipan</T>, icon: '✏️' },
+  { id: 'Songs', hash: 'songs', label: <T en="Songs">Mga Kanta</T>, icon: '🎵' },
+  { id: 'Flashcards', hash: 'flashcards', label: <T en="Flashcards">Mga Flashcard</T>, icon: '🃏' },
+  { id: 'Word Search', hash: 'wordsearch', label: <T en="Find it">Hanapin</T>, icon: '🔍' },
+  { id: 'Crossword', hash: 'crossword', label: <T en="Puzzle">Palaisipan</T>, icon: '✏️' },
 ];
 
+function tabFromHash() {
+  const hash = window.location.hash.replace('#', '');
+  return TABS.find(t => t.hash === hash)?.id || 'Songs';
+}
+
 export default function App() {
-  const [tab, setTab] = useState('Songs');
+  const [tab, setTab] = useState(tabFromHash);
   const [lyricsId, setLyricsId] = useState(null);
+
+  function navigate(tabId) {
+    const t = TABS.find(t => t.id === tabId);
+    window.location.hash = t ? t.hash : 'songs';
+    setTab(tabId);
+    setLyricsId(null);
+  }
+
+  useEffect(() => {
+    function onHashChange() { setTab(tabFromHash()); setLyricsId(null); }
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
 
   return (
     <div className="min-h-screen bg-amber-50 text-stone-800">
@@ -24,7 +42,7 @@ export default function App() {
       <header className="bg-orange-500 text-white px-5 pt-6 pb-4 shadow-lg">
         <h1
           className="text-2xl font-black tracking-wide cursor-pointer active:opacity-75 transition-opacity"
-          onClick={() => { setTab('Songs'); setLyricsId(null); }}
+          onClick={() => navigate('Songs')}
         >Tagalog Learner 🌴</h1>
         <p className="text-orange-100 text-sm font-medium mt-0.5"><T en="Let's learn! 🌺">Matuto tayo! 🌺</T></p>
       </header>
@@ -50,7 +68,7 @@ export default function App() {
           {TABS.map(t => (
             <button
               key={t.id}
-              onClick={() => setTab(t.id)}
+              onClick={() => navigate(t.id)}
               className={`flex-1 flex flex-col items-center justify-center py-3 gap-0.5 transition-all duration-150 ${
                 tab === t.id
                   ? 'text-orange-500'
