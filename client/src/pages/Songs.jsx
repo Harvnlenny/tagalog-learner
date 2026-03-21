@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { getSongs, addSong, deleteSong, toggleSong } from '../api';
+import { getSongs, addSong, deleteSong, toggleSong, getStats } from '../api';
 import T from '../components/T';
 
 const MODES = ['auto', 'url', 'paste'];
@@ -7,6 +7,7 @@ const MODE_LABELS = { auto: 'Auto-fetch', url: 'Paste URL', paste: 'Paste lyrics
 
 export default function Songs({ onViewLyrics }) {
   const [songs, setSongs] = useState([]);
+  const [stats, setStats] = useState(null);
   const [title, setTitle] = useState('');
   const [artist, setArtist] = useState('');
   const [mode, setMode] = useState('auto');
@@ -16,19 +17,24 @@ export default function Songs({ onViewLyrics }) {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
-  useEffect(() => {
-    getSongs().then(setSongs);
-  }, []);
+  async function refreshData() {
+    const [s, st] = await Promise.all([getSongs(), getStats()]);
+    setSongs(s);
+    setStats(st);
+  }
+
+  useEffect(() => { refreshData(); }, []);
 
   async function handleDelete(id) {
     if (!window.confirm('Alisin ang kantang ito?')) return;
     await deleteSong(id);
-    setSongs(await getSongs());
+    refreshData();
   }
 
   async function handleToggle(id, active) {
     await toggleSong(id, active);
     setSongs(prev => prev.map(s => s.id === id ? { ...s, active: active ? 1 : 0 } : s));
+    getStats().then(setStats);
   }
 
   async function handleSubmit(e) {
@@ -48,7 +54,7 @@ export default function Songs({ onViewLyrics }) {
       setArtist('');
       setUrl('');
       setLyrics('');
-      setSongs(await getSongs());
+      refreshData();
     } catch (e) {
       setError(e.message);
     } finally {
@@ -58,6 +64,23 @@ export default function Songs({ onViewLyrics }) {
 
   return (
     <div>
+      {stats && (
+        <div className="flex gap-3 mt-4 mb-5">
+          <div className="flex-1 bg-white rounded-2xl shadow-md px-4 py-3 flex flex-col items-center border-t-4 border-orange-400">
+            <span className="text-3xl font-black text-orange-500">{stats.activeSongs}</span>
+            <span className="text-xs font-bold text-stone-500 mt-0.5 text-center">
+              <T en="active songs">aktibong kanta</T>
+              {stats.totalSongs > stats.activeSongs && (
+                <span className="text-stone-300"> / {stats.totalSongs}</span>
+              )}
+            </span>
+          </div>
+          <div className="flex-1 bg-white rounded-2xl shadow-md px-4 py-3 flex flex-col items-center border-t-4 border-teal-400">
+            <span className="text-3xl font-black text-teal-500">{stats.wordCount}</span>
+            <span className="text-xs font-bold text-stone-500 mt-0.5 text-center"><T en="words to learn">mga salitang matututo</T></span>
+          </div>
+        </div>
+      )}
       <h2 className="text-xl font-black text-stone-800 mt-4 mb-3"><T en="Add a Song">Magdagdag ng Kanta</T></h2>
       <form onSubmit={handleSubmit} className="bg-white rounded-2xl shadow-lg p-5 flex flex-col gap-3">
         <input

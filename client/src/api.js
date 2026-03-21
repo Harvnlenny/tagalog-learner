@@ -61,3 +61,8 @@ export async function translateLyrics(id) {
   const res = await fetch(`${BASE}/songs/${id}/translate-lyrics`, { method: 'POST' });
   return res.json();
 }
+
+export async function getStats() {
+  const res = await fetch(`${BASE}/stats`);
+  return res.json();
+}

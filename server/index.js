@@ -174,6 +174,22 @@ app.post('/api/songs/:id/translate-lyrics', async (req, res) => {
   res.json({ lyrics_translated });
 });
 
+// GET /api/stats
+app.get('/api/stats', async (req, res) => {
+  const songStats = await db.execute('SELECT COUNT(*) as total, SUM(active) as active FROM songs');
+  const wordStats = await db.execute(`
+    SELECT COUNT(DISTINCT w.id) as count FROM words w
+    INNER JOIN song_words sw ON sw.word_id = w.id
+    INNER JOIN songs s ON s.id = sw.song_id
+    WHERE w.skipped = 0 AND s.active = 1
+  `);
+  res.json({
+    totalSongs: Number(songStats.rows[0].total),
+    activeSongs: Number(songStats.rows[0].active),
+    wordCount: Number(wordStats.rows[0].count),
+  });
+});
+
 // GET /api/words — only from active songs
 app.get('/api/words', async (req, res) => {
   const limit = parseInt(req.query.limit) || 20;
