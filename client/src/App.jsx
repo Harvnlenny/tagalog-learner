@@ -14,14 +14,16 @@ const TABS = [
   { id: 'Crossword', hash: 'crossword', label: <T en="Puzzle">Palaisipan</T>, icon: '✏️' },
 ];
 
-function tabFromHash() {
+function stateFromHash() {
   const hash = window.location.hash.replace('#', '');
-  return TABS.find(t => t.hash === hash)?.id || 'Songs';
+  const lyricsMatch = hash.match(/^songs\/lyrics\/(\d+)$/);
+  if (lyricsMatch) return { tab: 'Songs', lyricsId: Number(lyricsMatch[1]) };
+  return { tab: TABS.find(t => t.hash === hash)?.id || 'Songs', lyricsId: null };
 }
 
 export default function App() {
-  const [tab, setTab] = useState(tabFromHash);
-  const [lyricsId, setLyricsId] = useState(null);
+  const [tab, setTab] = useState(() => stateFromHash().tab);
+  const [lyricsId, setLyricsId] = useState(() => stateFromHash().lyricsId);
 
   function navigate(tabId) {
     const t = TABS.find(t => t.id === tabId);
@@ -30,8 +32,22 @@ export default function App() {
     setLyricsId(null);
   }
 
+  function openLyrics(id) {
+    window.location.hash = `songs/lyrics/${id}`;
+    setLyricsId(id);
+  }
+
+  function closeLyrics() {
+    window.location.hash = 'songs';
+    setLyricsId(null);
+  }
+
   useEffect(() => {
-    function onHashChange() { setTab(tabFromHash()); setLyricsId(null); }
+    function onHashChange() {
+      const s = stateFromHash();
+      setTab(s.tab);
+      setLyricsId(s.lyricsId);
+    }
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
@@ -51,10 +67,10 @@ export default function App() {
       <main className="max-w-2xl mx-auto px-4 pb-24 pt-4">
         <PhraseBanner />
         {lyricsId ? (
-          <LyricsView songId={lyricsId} onBack={() => setLyricsId(null)} />
+          <LyricsView songId={lyricsId} onBack={closeLyrics} />
         ) : (
           <>
-            {tab === 'Songs' && <Songs onViewLyrics={setLyricsId} />}
+            {tab === 'Songs' && <Songs onViewLyrics={openLyrics} />}
             {tab === 'Flashcards' && <Flashcards />}
             {tab === 'Word Search' && <WordSearch />}
             {tab === 'Crossword' && <Crossword />}
