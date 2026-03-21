@@ -4,7 +4,9 @@ import { getSong, translateLyrics } from '../api';
 export default function LyricsView({ songId, onBack }) {
   const [song, setSong] = useState(null);
   const [translating, setTranslating] = useState(false);
-  const [showTranslation, setShowTranslation] = useState(false);
+  const [showTranslation, setShowTranslation] = useState(
+    () => localStorage.getItem('showTranslation') === 'true'
+  );
   const [translatedLines, setTranslatedLines] = useState(null);
 
   useEffect(() => {
@@ -22,6 +24,7 @@ export default function LyricsView({ songId, onBack }) {
       const res = await translateLyrics(songId);
       setTranslatedLines(res.lyrics_translated.split('\n'));
       setShowTranslation(true);
+      localStorage.setItem('showTranslation', 'true');
     } finally {
       setTranslating(false);
     }
@@ -63,7 +66,11 @@ export default function LyricsView({ songId, onBack }) {
           </button>
         ) : (
           <button
-            onClick={() => setShowTranslation(s => !s)}
+            onClick={() => {
+              const next = !showTranslation;
+              setShowTranslation(next);
+              localStorage.setItem('showTranslation', next);
+            }}
             className="flex-1 bg-teal-500 text-white rounded-2xl font-bold shadow-md py-3 active:translate-y-0.5 active:shadow-sm transition-all duration-150"
           >
             {showTranslation ? 'Itago ang Salin' : 'Ipakita ang Salin'}
