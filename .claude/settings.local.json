@@ -24,7 +24,26 @@
       "Bash(which turso:*)",
       "Bash(brew install:*)",
       "Bash(curl -sSfL https://get.tur.so/install.sh | bash 2>&1 | tail -5)",
-      "Bash(export PATH=\"$PATH:/Users/aaronharvey/.turso\" && which turso && turso --version)"
+      "Bash(export PATH=\"$PATH:/Users/aaronharvey/.turso\" && which turso && turso --version)",
+      "Bash(cd /Users/aaronharvey/Tagalog && gh repo create tagalog-learner --public --source=. --remote=origin --push --protocol https 2>&1)",
+      "Bash(gh auth:*)",
+      "Bash(export PATH=\"$PATH:/Users/aaronharvey/.turso\" && turso auth login 2>&1)",
+      "Bash(export PATH=\"$PATH:/Users/aaronharvey/.turso\" && turso db create tagalog-learner 2>&1)",
+      "Bash(cd /Users/aaronharvey/Tagalog/server && railway login --browserless 2>&1)",
+      "Bash(cd /Users/aaronharvey/Tagalog/server && railway login 2>&1)",
+      "Bash(export PATH=\"$PATH:/Users/aaronharvey/.turso\" && turso db tokens create tagalog-learner)",
+      "Bash(curl -s https://tagalog-learner-production.up.railway.app/api/songs | head -c 200)",
+      "Bash(curl -sv https://tagalog-learner-production.up.railway.app/api/songs 2>&1 | tail -20)",
+      "Bash(export RAILWAY_TOKEN=a5e118a6-c3ce-45b2-997d-39d569f5dd36 && railway whoami)",
+      "Bash(export RAILWAY_TOKEN=a5e118a6-c3ce-45b2-997d-39d569f5dd36 && railway projects 2>&1)",
+      "Bash(RAILWAY_TOKEN=feecd7b3-58cc-44c7-a282-fa785f06fa1a railway whoami 2>&1)",
+      "Bash(curl -s -X POST https://backboard.railway.app/graphql/v2 \\\\\n  -H \"Authorization: Bearer feecd7b3-58cc-44c7-a282-fa785f06fa1a\" \\\\\n  -H \"Content-Type: application/json\" \\\\\n  -d '{\"query\":\"{ me { name email projects { edges { node { id name } } } } }\"}' | python3 -m json.tool 2>/dev/null)",
+      "Bash(curl -s https://tagalog-learner-production.up.railway.app/api/songs 2>&1 | head -c 200)",
+      "Bash(curl -s https://tagalog-learner.vercel.app/ | head -c 100)",
+      "Bash(export PATH=\"$PATH:/Users/aaronharvey/.turso\" && turso db tokens create tagalog-learner 2>/dev/null | tr -d '\\\\n')",
+      "Bash(~/.turso/turso db:*)",
+      "Bash(curl -s https://tagalog-learner.vercel.app/ | grep -o '<title>[^<]*</title>')",
+      "Bash(git add:*)"
     ]
   }
 }

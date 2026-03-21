@@ -43,3 +43,11 @@ export async function deleteSong(id) {
   const res = await fetch(`${BASE}/songs/${id}`, { method: 'DELETE' });
   return res.json();
 }
+
+export async function toggleSong(id, active) {
+  await fetch(`${BASE}/songs/${id}/active`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ active }),
+  });
+}

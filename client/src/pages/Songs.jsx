@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { getSongs, addSong, deleteSong } from '../api';
+import { getSongs, addSong, deleteSong, toggleSong } from '../api';
 import T from '../components/T';
 
 const MODES = ['auto', 'url', 'paste'];
@@ -24,6 +24,11 @@ export default function Songs() {
     if (!window.confirm('Alisin ang kantang ito?')) return;
     await deleteSong(id);
     setSongs(await getSongs());
+  }
+
+  async function handleToggle(id, active) {
+    await toggleSong(id, active);
+    setSongs(prev => prev.map(s => s.id === id ? { ...s, active: active ? 1 : 0 } : s));
   }
 
   async function handleSubmit(e) {
@@ -135,12 +140,20 @@ export default function Songs() {
             {songs.map(s => (
               <li
                 key={s.id}
-                className="bg-white rounded-2xl shadow-md px-5 py-4 flex items-center justify-between border-l-4 border-orange-400"
+                className={`bg-white rounded-2xl shadow-md px-5 py-4 flex items-center justify-between border-l-4 ${s.active ? 'border-orange-400' : 'border-stone-200 opacity-60'}`}
               >
-                <div>
-                  <p className="font-bold text-stone-800">{s.title}</p>
-                  {s.artist && <p className="text-sm text-stone-500 font-semibold">{s.artist}</p>}
-                </div>
+                <label className="flex items-center gap-3 cursor-pointer flex-1 min-w-0">
+                  <input
+                    type="checkbox"
+                    checked={!!s.active}
+                    onChange={e => handleToggle(s.id, e.target.checked)}
+                    className="w-5 h-5 accent-orange-500 cursor-pointer shrink-0"
+                  />
+                  <div className="min-w-0">
+                    <p className="font-bold text-stone-800 truncate">{s.title}</p>
+                    {s.artist && <p className="text-sm text-stone-500 font-semibold">{s.artist}</p>}
+                  </div>
+                </label>
                 <button
                   onClick={() => handleDelete(s.id)}
                   className="ml-4 bg-red-400 hover:bg-red-500 active:bg-red-600 text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow-sm active:translate-y-0.5 transition-all duration-150"

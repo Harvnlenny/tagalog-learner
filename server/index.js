@@ -108,8 +108,15 @@ app.post('/api/songs', async (req, res) => {
 
 // GET /api/songs
 app.get('/api/songs', async (req, res) => {
-  const result = await db.execute('SELECT id, title, artist, created_at FROM songs');
+  const result = await db.execute('SELECT id, title, artist, active, created_at FROM songs');
   res.json(result.rows);
+});
+
+// PATCH /api/songs/:id/active — toggle active state
+app.patch('/api/songs/:id/active', async (req, res) => {
+  const { active } = req.body;
+  await db.execute({ sql: 'UPDATE songs SET active = ? WHERE id = ?', args: [active ? 1 : 0, req.params.id] });
+  res.json({ ok: true });
 });
 
 // DELETE /api/songs/:id
@@ -120,13 +127,17 @@ app.delete('/api/songs/:id', async (req, res) => {
   res.json({ ok: true });
 });
 
-// GET /api/words
+// GET /api/words — only from active songs
 app.get('/api/words', async (req, res) => {
   const limit = parseInt(req.query.limit) || 20;
   const offset = parseInt(req.query.offset) || 0;
   const sort = ['frequency', 'difficulty', 'word'].includes(req.query.sort) ? req.query.sort : 'frequency';
   const result = await db.execute({
-    sql: `SELECT * FROM words WHERE skipped = 0 ORDER BY ${sort} DESC LIMIT ? OFFSET ?`,
+    sql: `SELECT DISTINCT w.* FROM words w
+          INNER JOIN song_words sw ON sw.word_id = w.id
+          INNER JOIN songs s ON s.id = sw.song_id
+          WHERE w.skipped = 0 AND s.active = 1
+          ORDER BY w.${sort} DESC LIMIT ? OFFSET ?`,
     args: [limit, offset],
   });
   res.json(result.rows);

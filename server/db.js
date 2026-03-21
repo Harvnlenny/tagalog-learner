@@ -39,9 +39,12 @@ export async function initDb() {
     last_seen DATETIME
   )`);
 
-  // Migration: add skipped column if missing (for existing DBs)
+  // Migrations
   try {
     await db.execute('ALTER TABLE words ADD COLUMN skipped INTEGER DEFAULT 0');
+  } catch { /* column already exists */ }
+  try {
+    await db.execute('ALTER TABLE songs ADD COLUMN active INTEGER DEFAULT 1');
   } catch { /* column already exists */ }
 }
 
