@@ -22,7 +22,10 @@ export default function App() {
     <div className="min-h-screen bg-amber-50 text-stone-800">
       {/* Header */}
       <header className="bg-orange-500 text-white px-5 pt-6 pb-4 shadow-lg">
-        <h1 className="text-2xl font-black tracking-wide">Tagalog Learner 🌴</h1>
+        <h1
+          className="text-2xl font-black tracking-wide cursor-pointer active:opacity-75 transition-opacity"
+          onClick={() => { setTab('Songs'); setLyricsId(null); }}
+        >Tagalog Learner 🌴</h1>
         <p className="text-orange-100 text-sm font-medium mt-0.5"><T en="Let's learn! 🌺">Matuto tayo! 🌺</T></p>
       </header>
 
