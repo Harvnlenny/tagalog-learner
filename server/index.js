@@ -79,8 +79,8 @@ app.post('/api/songs', async (req, res) => {
   if (existing.rows.length > 0) return res.status(409).json({ error: 'Song already exists.' });
 
   const songResult = await db.execute({
-    sql: 'INSERT INTO songs (title, artist, lyrics) VALUES (?, ?, ?)',
-    args: [title, artist || null, lyrics],
+    sql: 'INSERT INTO songs (title, artist, lyrics, url) VALUES (?, ?, ?, ?)',
+    args: [title, artist || null, lyrics, url || null],
   });
   const songId = Number(songResult.lastInsertRowid);
 
@@ -108,7 +108,7 @@ app.post('/api/songs', async (req, res) => {
 
 // GET /api/songs
 app.get('/api/songs', async (req, res) => {
-  const result = await db.execute('SELECT id, title, artist, active, created_at FROM songs');
+  const result = await db.execute('SELECT id, title, artist, active, url, lyrics_translated, created_at FROM songs');
   res.json(result.rows);
 });
 
@@ -125,6 +125,53 @@ app.delete('/api/songs/:id', async (req, res) => {
   await db.execute({ sql: 'DELETE FROM song_words WHERE song_id = ?', args: [id] });
   await db.execute({ sql: 'DELETE FROM songs WHERE id = ?', args: [id] });
   res.json({ ok: true });
+});
+
+// GET /api/songs/:id — full song data including lyrics
+app.get('/api/songs/:id', async (req, res) => {
+  const result = await db.execute({ sql: 'SELECT * FROM songs WHERE id = ?', args: [req.params.id] });
+  if (result.rows.length === 0) return res.status(404).json({ error: 'Not found' });
+  res.json(result.rows[0]);
+});
+
+// POST /api/songs/:id/translate-lyrics
+app.post('/api/songs/:id/translate-lyrics', async (req, res) => {
+  const songResult = await db.execute({ sql: 'SELECT * FROM songs WHERE id = ?', args: [req.params.id] });
+  if (songResult.rows.length === 0) return res.status(404).json({ error: 'Not found' });
+  const song = songResult.rows[0];
+
+  // Return cached translation if available
+  if (song.lyrics_translated) {
+    return res.json({ lyrics_translated: song.lyrics_translated });
+  }
+
+  if (!song.lyrics) return res.status(422).json({ error: 'No lyrics to translate' });
+
+  const lines = song.lyrics.split('\n');
+  const translated = [];
+
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (!trimmed) {
+      translated.push('');
+      continue;
+    }
+    try {
+      const eng = await googleTranslate(trimmed);
+      translated.push(eng || '');
+      await new Promise(r => setTimeout(r, 120));
+    } catch {
+      translated.push('');
+    }
+  }
+
+  const lyrics_translated = translated.join('\n');
+  await db.execute({
+    sql: 'UPDATE songs SET lyrics_translated = ? WHERE id = ?',
+    args: [lyrics_translated, req.params.id],
+  });
+
+  res.json({ lyrics_translated });
 });
 
 // GET /api/words — only from active songs

@@ -5,7 +5,7 @@ import T from '../components/T';
 const MODES = ['auto', 'url', 'paste'];
 const MODE_LABELS = { auto: 'Auto-fetch', url: 'Paste URL', paste: 'Paste lyrics' };
 
-export default function Songs() {
+export default function Songs({ onViewLyrics }) {
   const [songs, setSongs] = useState([]);
   const [title, setTitle] = useState('');
   const [artist, setArtist] = useState('');
@@ -154,6 +154,14 @@ export default function Songs() {
                     {s.artist && <p className="text-sm text-stone-500 font-semibold">{s.artist}</p>}
                   </div>
                 </label>
+                {(s.lyrics) && (
+                  <button
+                    onClick={() => onViewLyrics(s.id)}
+                    className="text-sm text-orange-600 font-bold px-3 py-1.5 rounded-xl bg-orange-50 hover:bg-orange-100 active:bg-orange-200 transition shrink-0"
+                  >
+                    Lyrics
+                  </button>
+                )}
                 <button
                   onClick={() => handleDelete(s.id)}
                   className="ml-4 bg-red-400 hover:bg-red-500 active:bg-red-600 text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow-sm active:translate-y-0.5 transition-all duration-150"

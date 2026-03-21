@@ -46,6 +46,12 @@ export async function initDb() {
   try {
     await db.execute('ALTER TABLE songs ADD COLUMN active INTEGER DEFAULT 1');
   } catch { /* column already exists */ }
+  try {
+    await db.execute('ALTER TABLE songs ADD COLUMN url TEXT');
+  } catch { /* exists */ }
+  try {
+    await db.execute('ALTER TABLE songs ADD COLUMN lyrics_translated TEXT');
+  } catch { /* exists */ }
 }
 
 export default db;

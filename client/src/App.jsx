@@ -5,6 +5,7 @@ import WordSearch from './pages/WordSearch';
 import Crossword from './pages/Crossword';
 import PhraseBanner from './components/PhraseBanner';
 import T from './components/T';
+import LyricsView from './pages/LyricsView';
 
 const TABS = [
   { id: 'Songs', label: <T en="Songs">Mga Kanta</T>, icon: '🎵' },
@@ -15,6 +16,7 @@ const TABS = [
 
 export default function App() {
   const [tab, setTab] = useState('Songs');
+  const [lyricsId, setLyricsId] = useState(null);
 
   return (
     <div className="min-h-screen bg-amber-50 text-stone-800">
@@ -27,10 +29,16 @@ export default function App() {
       {/* Content */}
       <main className="max-w-2xl mx-auto px-4 pb-24 pt-4">
         <PhraseBanner />
-        {tab === 'Songs' && <Songs />}
-        {tab === 'Flashcards' && <Flashcards />}
-        {tab === 'Word Search' && <WordSearch />}
-        {tab === 'Crossword' && <Crossword />}
+        {lyricsId ? (
+          <LyricsView songId={lyricsId} onBack={() => setLyricsId(null)} />
+        ) : (
+          <>
+            {tab === 'Songs' && <Songs onViewLyrics={setLyricsId} />}
+            {tab === 'Flashcards' && <Flashcards />}
+            {tab === 'Word Search' && <WordSearch />}
+            {tab === 'Crossword' && <Crossword />}
+          </>
+        )}
       </main>
 
       {/* Fixed bottom nav */}

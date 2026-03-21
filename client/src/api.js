@@ -51,3 +51,13 @@ export async function toggleSong(id, active) {
     body: JSON.stringify({ active }),
   });
 }
+
+export async function getSong(id) {
+  const res = await fetch(`${BASE}/songs/${id}`);
+  return res.json();
+}
+
+export async function translateLyrics(id) {
+  const res = await fetch(`${BASE}/songs/${id}/translate-lyrics`, { method: 'POST' });
+  return res.json();
+}
